@@ -62,8 +62,20 @@ class RiskStratificationEngine:
         else:
             tier = "LOW_RISK"
             
+        # Determine driving clinical factors for explainability
+        clinical_flags = []
+        if patient_features.get('age', 0) > 65:
+            clinical_flags.append("High Age (>65)")
+        if patient_features.get('hypertension', 0) == 1:
+            clinical_flags.append("Hypertension Present")
+        if patient_features.get('heart_disease', 0) == 1:
+            clinical_flags.append("History of Heart Disease")
+        if patient_features.get('avg_glucose_level', 0) > 140:
+            clinical_flags.append("Elevated Glucose (>140)")
+            
         return {
             "stroke_probability": round(probability, 4),
             "risk_tier": tier,
-            "requires_immediate_attention": probability >= 0.75
+            "requires_immediate_attention": probability >= 0.75,
+            "driving_clinical_factors": clinical_flags
         }
